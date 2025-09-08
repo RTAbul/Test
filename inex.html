@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Add Two Numbers</title>
+  <style>
+    :root {
+      --bg: #0f172a;         /* slate-900 */
+      --card: #111827;       /* gray-900 */
+      --muted: #94a3b8;      /* slate-400 */
+      --text: #e5e7eb;       /* gray-200 */
+      --accent: #22c55e;     /* green-500 */
+      --accent-700: #15803d; /* green-700 */
+      --ring: rgba(34,197,94,0.35);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+      background: radial-gradient(1200px 600px at 50% -100px, #1f2937 0%, var(--bg) 60%);
+      color: var(--text);
+      min-height: 100svh;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+    }
+    .card {
+      width: 100%;
+      max-width: 520px;
+      background: linear-gradient(180deg, #0b1020, #0b1020 40%, #0a0f1e 100%);
+      border: 1px solid #1f2937;
+      border-radius: 20px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.03);
+      padding: 28px;
+    }
+    h1 {
+      margin: 0 0 6px;
+      font-size: 1.4rem;
+      letter-spacing: 0.2px;
+    }
+    p.desc { margin: 0 0 20px; color: var(--muted); font-size: 0.95rem; }
+    label { display: block; margin: 14px 0 8px; color: var(--muted); font-size: 0.9rem; }
+    .row { display: grid; grid-template-columns: 1fr; gap: 12px; }
+    @media (min-width: 560px){ .row { grid-template-columns: 1fr 1fr; } }
+
+    input[type="number"] {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid #22304a;
+      background: #0c1224;
+      color: var(--text);
+      outline: none;
+      transition: border 120ms ease, box-shadow 120ms ease, transform 120ms ease;
+    }
+    input[type="number"]:focus { border-color: var(--accent); box-shadow: 0 0 0 4px var(--ring); }
+
+    .actions { display: flex; gap: 12px; align-items: center; margin-top: 16px; flex-wrap: wrap; }
+    button {
+      appearance: none;
+      border: none;
+      padding: 12px 18px;
+      border-radius: 14px;
+      background: var(--accent);
+      color: #081008;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+      cursor: pointer;
+      transition: transform 120ms ease, filter 120ms ease, background 120ms ease;
+    }
+    button:hover { filter: brightness(1.05); }
+    button:active { transform: translateY(1px); }
+
+    .result {
+      margin-top: 18px;
+      padding: 14px;
+      border-radius: 14px;
+      background: #0b1328;
+      border: 1px dashed #24324f;
+      font-size: 1.05rem;
+    }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+  </style>
+</head>
+<body>
+  <main class="card" role="main">
+    <h1>🧮 Add Two Numbers</h1>
+    <p class="desc">Type numbers below and click <strong>Add</strong>. Works with decimals too.</p>
+
+    <div class="row">
+      <div>
+        <label for="a">First number</label>
+        <input id="a" name="a" type="number" step="any" placeholder="e.g., 12" inputmode="decimal" />
+      </div>
+      <div>
+        <label for="b">Second number</label>
+        <input id="b" name="b" type="number" step="any" placeholder="e.g., 7.5" inputmode="decimal" />
+      </div>
+    </div>
+
+    <div class="actions">
+      <button id="addBtn" type="button" aria-describedby="hint">Add</button>
+      <span id="hint" class="sr-only">Press Enter inside any field to add.</span>
+    </div>
+
+    <output id="out" class="result" aria-live="polite">Result will appear here.</output>
+  </main>
+
+  <script>
+    (function () {
+      const a = document.getElementById('a');
+      const b = document.getElementById('b');
+      const btn = document.getElementById('addBtn');
+      const out = document.getElementById('out');
+
+      function parseOrNaN(v) {
+        // Treat empty string as NaN to trigger friendly message
+        return v === '' ? NaN : Number(v);
+      }
+
+      function add() {
+        const x = parseOrNaN(a.value.trim());
+        const y = parseOrNaN(b.value.trim());
+
+        if (Number.isNaN(x) || Number.isNaN(y)) {
+          out.textContent = 'Please enter numbers in both fields.';
+          return;
+        }
+
+        const sum = x + y;
+        // Show full precision but trim trailing zeros nicely
+        out.textContent = `Sum: ${formatNumber(sum)}`;
+      }
+
+      function formatNumber(n) {
+        // If the number is an integer, show without decimals
+        if (Number.isInteger(n)) return n.toString();
+        // Otherwise, limit to a reasonable precision without trailing zeros
+        return Number(n.toFixed(12)).toString();
+      }
+
+      btn.addEventListener('click', add);
+
+      // Support Enter key in inputs
+      [a, b].forEach(el => el.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          add();
+        }
+      }));
+
+      // Optional: live update as user types (debounced)
+      let t;
+      [a, b].forEach(el => el.addEventListener('input', () => {
+        clearTimeout(t);
+        t = setTimeout(add, 120);
+      }));
+    })();
+  </script>
+</body>
+</html>
